@@ -35,4 +35,20 @@ Write configuration -> Initialize -> Plan -> Apply -> Maintain
 
 ## Lessons
 
-- [Terraform Basics](./01_terraform_basics/README.md)
+- [01 - Terraform Basics](./01_terraform_basics/README.md): Learn core IaC concepts, provider blocks, and resource blocks.
+- [02 - Your First Terraform Automation](./02_first_terraform_automation/): Create a local file with Terraform using the `local` provider.
+- [03 - Terraform Lifecycle](./03_terraform_lifecycle/README.md): Format, validate, initialize, plan, and apply a Terraform configuration.
+- [04 - AWS EC2 Provisioning](./04_aws_ec2_provisioning/): Configure AWS and provision EC2 infrastructure.
+
+## Getting started
+
+Install Terraform and configure access to the provider you will use. From a lesson directory, run:
+
+```bash
+terraform init
+terraform validate
+terraform plan
+terraform apply
+```
+
+Use `terraform destroy` when you want Terraform to remove the resources managed by that configuration.
