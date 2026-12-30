@@ -82,6 +82,6 @@ resource "aws_instance" "my_terra_server" {
 
     }
     tags = {
-        Name = var.env == "prd"? "my-terraform-server-prd" : var.instance_name
+        Name = var.env == "dev"? "my-terraform-server-dev" : var.instance_name
     }
 }
