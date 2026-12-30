@@ -68,7 +68,7 @@ resource "aws_vpc_security_group_egress_rule" "allow_all_ipv4" {
 resource "aws_instance" "my_terra_server" {
    
     
-    count=5
+    count=4
     ami = "ami-0c55b159cbfafe1f0"
     instance_type = var.instance_type
     security_groups = [aws_security_group.my_security_group.name] 
@@ -82,6 +82,6 @@ resource "aws_instance" "my_terra_server" {
 
     }
     tags = {
-        Name = var.env == "prd"? "my-terraform-server-prd" : var.instance_name
+        Name = var.env == "stg"? "my-terraform-server-stg" : var.instance_name
     }
 }
