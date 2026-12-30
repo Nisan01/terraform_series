@@ -23,5 +23,5 @@ variable "instance_name" {
 variable "env" {
   description = "The environment for the EC2 instance"
   type        = string
-  default     = "dev"
+  default     = "prd"
 }
