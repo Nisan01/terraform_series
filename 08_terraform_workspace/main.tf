@@ -14,8 +14,8 @@ argument = condition ? true_value : false_value
 */
 
 resource "aws_key_pair" "my_key_pair" {
-  key_name   = "my-key-pair"
-  public_key = file("~/.ssh/id_rsa.pub") # Specify the path to your public key file
+  key_name   = "my-key-pair-${terraform.workspace}"
+  public_key = file(var.public_key_path) # Specify the path to your public key file
 
 }
 
@@ -29,7 +29,7 @@ resource "aws_default_vpc" "my_default_vpc" {
 
 resource "aws_security_group" "my_security_group" {
 
-   name        = "my-security-group" # Specify a name for the security group.
+   name        = "my-security-group-${terraform.workspace}" # Specify a name for the security group.
    description = "Allow SSH and HTTP traffic" # Provide a description for the security group.
    vpc_id      = aws_default_vpc.my_default_vpc.id # Associate the security group with the default VPC.
     tags = {
@@ -65,16 +65,27 @@ resource "aws_vpc_security_group_egress_rule" "allow_all_ipv4" {
 }
 
 
+# Look up the latest Ubuntu 24.04 AMI for the provider's region.
+# AMI IDs differ per region, so a hardcoded ID easily breaks.
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"] # Canonical
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+}
+
 resource "aws_instance" "my_terra_server" {
    
     count=5
 
-    ami = "ami-0c55b159cbfafe1f0"
+    ami = data.aws_ami.ubuntu.id
     instance_type = var.instance_type
-    security_groups = [aws_security_group.my_security_group.name] 
+    key_name = aws_key_pair.my_key_pair.key_name
     vpc_security_group_ids = [aws_security_group.my_security_group.id]
-    user_data =file("/scripts/user_data.sh") # Specify the path to your user data script file.
-     # Associate the security group with the EC2 instance.
+    user_data = file("${path.module}/scripts/nginx_install_script.sh")
     
     root_block_device {
         volume_size = var.root_block_device_size 

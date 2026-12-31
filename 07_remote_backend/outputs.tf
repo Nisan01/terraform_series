@@ -25,14 +25,15 @@ output "my_terra_server_id" {
 }
 
 
-#for count we can use [*] to get the values of the resources created and use them in other modules.
-output "my_terra_server_public_ip_count" {
-  value = aws_instance.my_terra_server[*].public_ip
-  description = "The public IP addresses of the EC2 instances created using count."
-}
-
-#for for_each we can use loop to get the values of the resources created and use them in other modules.
-output "my_terra_server_public_ip_for_each" {
-    value = { for k, v in aws_instance.my_terra_server : k => v.public_ip }
-    description = "The public IP addresses of the EC2 instances created using for_each."
-    }
+# The two examples below only work when the resource uses count or for_each.
+# This lesson creates a single instance, so they are commented out.
+#
+# With count, use [*]:
+# output "my_terra_server_public_ip_count" {
+#   value = aws_instance.my_terra_server[*].public_ip
+# }
+#
+# With for_each, use a for expression:
+# output "my_terra_server_public_ip_for_each" {
+#   value = { for k, v in aws_instance.my_terra_server : k => v.public_ip }
+# }

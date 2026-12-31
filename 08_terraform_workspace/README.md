@@ -72,6 +72,9 @@ The backend is configured in `terraform.tf`.
 
 ## Create the Backend Resources
 
+> Lessons 07, 08 and 09 share one S3 bucket and DynamoDB table. If you already
+> created them in an earlier lesson, skip the `remote_backend/` apply.
+
 Create the backend resources from the `remote_backend/` directory:
 
 ```bash

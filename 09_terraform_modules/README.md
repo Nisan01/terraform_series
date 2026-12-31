@@ -31,11 +31,12 @@ the resources, and module outputs pass values between modules.
 - AWS credentials configured locally
 - The AWS CLI or environment variables with permission to manage the resources
 
-The AWS provider uses `us-east-1`, while the VPC configuration currently lists
-AZs for `eu-west-1`. Update `azs` in `vpc.tf` to availability zones in the
-selected AWS region before deploying.
+The AWS provider and the VPC availability zones both use `us-east-1`.
 
 ## Create the remote backend
+
+> Lessons 07, 08 and 09 share one S3 bucket and DynamoDB table. If you already
+> created them in an earlier lesson, skip the `remote_backend/` apply.
 
 The main configuration uses an S3 backend and a DynamoDB lock table. Their names
 must match in `terraform.tf` and the resources in `remote_backend/`.

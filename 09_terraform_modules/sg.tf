@@ -1,5 +1,6 @@
 module "security_group" {
-  source = "terraform-aws-modules/security-group/aws"
+  source  = "terraform-aws-modules/security-group/aws"
+  version = "~> 6.0"
 
   name        = "my-security-group"
   description = "Example security group"

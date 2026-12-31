@@ -10,8 +10,9 @@ terraform {
 
     backend "s3" {
         bucket         = "my-tfstate-bucket-578"
-        key            = "terraform.tfstate"
+        key            = "07_remote_backend/terraform.tfstate"
         region         = "us-east-1"
-        dynamodb_table = "my-tfstate-lock-table"
+        dynamodb_table = "tfstate-lock-table"
+        encrypt        = true
     }
 }

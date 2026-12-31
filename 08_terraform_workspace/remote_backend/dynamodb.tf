@@ -1,6 +1,6 @@
 resource "aws_dynamodb_table" "tfstate_lock_table" {
   name           = "tfstate-lock-table"
-  billing_mode   = "PAY_PER_REQUEST "
+  billing_mode   = "PAY_PER_REQUEST"
   hash_key       = "LockID"
 
 

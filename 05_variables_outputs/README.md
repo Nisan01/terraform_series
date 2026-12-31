@@ -7,11 +7,11 @@ This lesson provisions AWS infrastructure while using Terraform variables to kee
 - Terraform installed
 - An AWS account
 - AWS credentials configured locally
-- An SSH public key at `~/.ssh/id_rsa.pub`
+- An SSH public key at `~/.ssh/id_ed25519.pub`
 
 AWS credentials can be configured through environment variables or the AWS CLI.
 
-> **Important:** The public key is read only from `~/.ssh/id_rsa.pub`. Keep the matching private key (`~/.ssh/id_rsa`) secure and never commit it to version control.
+> **Important:** The public key is read only from `~/.ssh/id_ed25519.pub`. Keep the matching private key (`~/.ssh/id_ed25519`) secure and never commit it to version control.
 
 ## Variables
 
@@ -22,6 +22,7 @@ The input variables are declared in `variables.tf`.
 | `instance_type` | `string` | `t2.micro` | EC2 instance type |
 | `root_block_device_size` | `number` | `8` | Root volume size in GB |
 | `instance_name` | `string` | `my-terraform-server` | EC2 instance name |
+| `public_key_path` | `string` | `~/.ssh/id_ed25519.pub` | SSH public key to upload |
 
 Declare a variable with a description, type, and default value:
 
@@ -85,8 +86,8 @@ This lesson exposes:
 - Public IP address
 - Private IP address
 - EC2 instance ID
-- Public IP addresses for resources created with `count`
-- Public IP addresses for resources created with `for_each`
+
+`outputs.tf` also has commented-out examples for resources created with `count` or `for_each`.
 
 Example:
 

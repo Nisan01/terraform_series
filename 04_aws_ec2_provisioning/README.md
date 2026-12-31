@@ -12,7 +12,7 @@ This lesson provisions AWS infrastructure with Terraform:
 - Terraform installed
 - An AWS account
 - AWS credentials configured locally
-- An SSH public key at `~/.ssh/id_rsa.pub`
+- An SSH public key at `~/.ssh/id_ed25519.pub`
 
 AWS credentials can be configured using environment variables or the AWS CLI.
 
@@ -21,12 +21,12 @@ AWS credentials can be configured using environment variables or the AWS CLI.
 Terraform reads the public SSH key from the local file system using the `file()` function:
 
 ```hcl
-public_key = file("~/.ssh/id_rsa.pub")
+public_key = file("~/.ssh/id_ed25519.pub")
 ```
 
 Terraform uses this public key to create the AWS key pair. The matching private key remains on your local machine and can be used to connect to the EC2 instance.
 
-> **Important:** Generate the key pair before running Terraform. Keep the private key (`~/.ssh/id_rsa`) secure and never commit it to the repository.
+> **Important:** Generate the key pair before running Terraform. Keep the private key (`~/.ssh/id_ed25519`) secure and never commit it to the repository.
 
 ## Configuration
 

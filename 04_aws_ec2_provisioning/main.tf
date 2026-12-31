@@ -22,7 +22,7 @@ resource "aws_key_pair" "my_key_pair" {
   #Don't hardcode your public key in the configuration file. Instead, use the file function to read the contents of your public key file.
   #This way, you can keep your public key separate from your Terraform configuration and avoid exposing it in version control.
   
-  public_key = file("~/.ssh/id_rsa.pub") # Specify the path to your public key file
+  public_key = file(var.public_key_path) # Specify the path to your public key file
 
 }
 
@@ -85,7 +85,7 @@ resource "aws_vpc_security_group_ingress_rule" "allow_http" {
 
   from_port = 80
   to_port = 80
-  security_group_id = aws_security_group.test-sg.id
+  security_group_id = aws_security_group.my_security_group.id
   ip_protocol = "tcp"
   cidr_ipv4 = "0.0.0.0/0"
   
@@ -94,24 +94,36 @@ resource "aws_vpc_security_group_ingress_rule" "allow_https" {
 
   from_port = 443
   to_port = 443
-  security_group_id = aws_security_group.test-sg.id
+  security_group_id = aws_security_group.my_security_group.id
   ip_protocol = "tcp"
   cidr_ipv4 = "0.0.0.0/0"
   
 }
 
 resource "aws_vpc_security_group_egress_rule" "allow_all_ipv4" {
-  security_group_id = aws_security_group.test-sg.id
+  security_group_id = aws_security_group.my_security_group.id
   cidr_ipv4 = "0.0.0.0/0"
   ip_protocol = "-1"
 }
 
 
+# Look up the latest Ubuntu 24.04 AMI for the provider's region.
+# AMI IDs differ per region, so a hardcoded ID easily breaks.
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"] # Canonical
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+}
+
 resource "aws_instance" "my_terra_server" {
 
-    ami = "ami-0c55b159cbfafe1f0" # Specify the Amazon Machine Image (AMI) ID for the EC2 instance. This example uses an Ubuntu AMI.
+    ami = data.aws_ami.ubuntu.id
     instance_type = "t2.micro" # Specify the instance type for the EC2 instance. This example uses a t2.micro instance.
-    security_groups = [aws_security_group.my_security_group.name] # Associate the EC2 instance with the security group created above.
+    vpc_security_group_ids = [aws_security_group.my_security_group.id] # Associate the EC2 instance with the security group created above.
     key_name = aws_key_pair.my_key_pair.key_name # Associate the EC2 instance with the key pair created above.
     
     root_block_device {
