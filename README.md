@@ -1,48 +1,89 @@
 # Terraform Series
 
-Terraform is an infrastructure as code (IaC) tool that uses a declarative configuration language to define, provision, and manage infrastructure across public clouds and on-premises platforms.
+A hands-on series that goes from a single resource block to a Kubernetes cluster on AWS. Terraform is an infrastructure as code (IaC) tool: you describe infrastructure in `.tf` files, preview the changes, and apply them.
 
-## Why use Terraform?
+## Projects at a glance
 
-- **Infrastructure as code:** Store and review infrastructure changes in version control.
-- **Consistent environments:** Reuse configuration to create predictable development, testing, and production environments.
-- **Automation:** Reduce manual work and speed up deployments.
-- **Fewer human errors:** Replace repetitive manual provisioning with repeatable workflows.
-- **Better resource management:** Plan changes before applying them and track infrastructure state.
-- **Multi-cloud support:** Manage resources from many providers with one workflow.
+| # | Project | What we built |
+| --- | --- | --- |
+| 01 | [Terraform Basics](./01_terraform_basics/) | First provider and resource block (one EC2 instance) |
+| 02 | [First Automation](./02_first_terraform_automation/) | A local file created with the `local` provider |
+| 03 | [Terraform Lifecycle](./03_terraform_lifecycle/) | Notes on `fmt`, `validate`, `init`, `plan` and `apply` |
+| 04 | [EC2 Provisioning](./04_aws_ec2_provisioning/) | Key pair, default VPC, security group and EC2 instance |
+| 05 | [Variables and Outputs](./05_variables_outputs/) | A reusable EC2 setup with inputs and outputs |
+| 06 | [Scripts and Conditionals](./06_scripts_conditional_expre/) | Nginx installed at boot with `user_data` |
+| 07 | [Remote Backend](./07_remote_backend/) | Shared state in S3 with DynamoDB locking |
+| 08 | [Workspaces](./08_terraform_workspace/) | One configuration, separate state per environment |
+| 09 | [Registry Modules](./09_terraform_modules/) | VPC, security group, key pair and EC2 from public modules |
+| 10 | [Multi-Stage Project](./10_terraform_multi_stage_project/) | Dev, staging and prod built from our own module |
+| 11 | [EKS Cluster](./11_k8s_cluster_using_terraform_project/) | A Kubernetes cluster on Amazon EKS |
 
-## Terraform and Ansible
+## Problems we solved with each project
 
-| Terraform | Ansible |
-| --- | --- |
-| Primarily manages infrastructure lifecycle and resources | Primarily configures systems and applications |
-| Declarative and state-aware | Procedural and agentless |
-| Tracks the desired infrastructure state | Executes tasks to reach the desired configuration |
+- **01–03: Manual setup is slow and easy to get wrong.**
+  - Solved by describing infrastructure as code and previewing every change before applying it.
+- **04: Creating a server by hand takes many separate steps.**
+  - Solved by defining the key pair, network access and instance together.
+- **05: Hardcoded values make code hard to reuse.**
+  - Solved with variables for inputs and outputs for results such as IP addresses.
+- **06: A new server still needs software installed.**
+  - Solved with a startup script that installs Nginx automatically.
+- **07: State on one laptop can be lost or overwritten.**
+  - Solved with state stored in S3 and locked through DynamoDB.
+- **08: Copying code for each environment causes drift.**
+  - Solved with workspaces that share code but keep state separate.
+- **09: Writing networking from scratch is repetitive.**
+  - Solved by using maintained modules from the Terraform Registry.
+- **10: Dev, staging and prod need the same design at different sizes.**
+  - Solved with a custom module called once per environment.
+- **11: Running Kubernetes yourself is complex.**
+  - Solved with a managed EKS control plane and an autoscaling-ready node group.
 
-The tools can complement each other: Terraform may provision servers and networks, while Ansible configures software and services on those servers.
+## Bugs we found and fixed
 
-## Core workflow
+### Setup errors
 
-```text
-Write configuration -> Initialize -> Plan -> Apply -> Maintain
-```
+- **Problem:** The EC2 instance in 01 had no AMI.
+  - **Solved:** Added a lookup for the latest Ubuntu 24.04 AMI.
+- **Problem:** Hardcoded AMI IDs are tied to one region.
+  - **Solved:** Used the same lookup in 04–08.
+- **Problem:** Code expected `id_rsa.pub`, but the machine had `id_ed25519.pub`.
+  - **Solved:** Added a `public_key_path` variable.
 
-1. **Write:** Declare infrastructure in `.tf` files.
-2. **Initialize:** Download providers and modules with `terraform init`.
-3. **Plan:** Preview changes with `terraform plan`.
-4. **Apply:** Create or update resources with `terraform apply`.
-5. **Maintain:** Repeat the workflow as infrastructure requirements change.
+### Broken references
 
-## Lessons
+- **Problem:** Security group rules in 04 pointed to a group that did not exist.
+  - **Solved:** Pointed them to the right group.
+- **Problem:** `user_data` in 06–08 pointed to a missing script.
+  - **Solved:** Pointed it to the Nginx script in each lesson.
+- **Problem:** Outputs in 05–09 did not match the resources they read.
+  - **Solved:** Matched them to single instances, `count` or module outputs.
+- **Problem:** The key pair was created but never attached in 05–08.
+  - **Solved:** Added `key_name` to the instances.
 
-- [01 - Terraform Basics](./01_terraform_basics/README.md): Learn core IaC concepts, provider blocks, and resource blocks.
-- [02 - Your First Terraform Automation](./02_first_terraform_automation/): Create a local file with Terraform using the `local` provider.
-- [03 - Terraform Lifecycle](./03_terraform_lifecycle/README.md): Format, validate, initialize, plan, and apply a Terraform configuration.
-- [04 - AWS EC2 Provisioning](./04_aws_ec2_provisioning/): Configure AWS and provision EC2 infrastructure.
+### State and environments
+
+- **Problem:** The DynamoDB billing mode had an extra space, and the lock table name did not match.
+  - **Solved:** Corrected both in 07–09.
+- **Problem:** Lessons 07–09 shared one state file and could destroy each other's resources.
+  - **Solved:** Gave each lesson its own state key.
+- **Problem:** Resource names clashed between workspaces in 08.
+  - **Solved:** Added the workspace name to the key pair and security group.
+
+### Compatibility
+
+- **Problem:** Windows line endings break shell scripts on Linux.
+  - **Solved:** Added `.gitattributes` to keep `.sh` files in LF.
+- **Problem:** Modules in 09 and 11 needed a newer AWS provider and newer input names.
+  - **Solved:** Upgraded the provider and updated the module settings.
+- **Problem:** The EKS configuration in 11 had syntax errors, an invalid VPC range and mismatched regions.
+  - **Solved:** Fixed the structure, network values and region.
+
+> **Note:** These fixes have not yet been confirmed with `terraform validate` or a real `apply`.
 
 ## Getting started
 
-Install Terraform and configure access to the provider you will use. From a lesson directory, run:
+You need Terraform, an AWS account with credentials configured, and an SSH key pair. From a project directory, run:
 
 ```bash
 terraform init
@@ -51,4 +92,6 @@ terraform plan
 terraform apply
 ```
 
-Use `terraform destroy` when you want Terraform to remove the resources managed by that configuration.
+For 07–10, read the project's backend or README notes first.
+
+> **Cost:** AWS resources bill while they exist, especially NAT gateways and EKS. Run `terraform destroy` when you are done.
