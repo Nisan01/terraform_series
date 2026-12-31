@@ -20,7 +20,7 @@ A hands-on series that goes from a single resource block to a Kubernetes cluster
 
 ## Projects at a glance
 
-| # | Project | What we built |
+| # | Project | What I built |
 | --- | --- | --- |
 | 01 | [Terraform Basics](./01_terraform_basics/) | First provider and resource block (one EC2 instance) |
 | 02 | [First Automation](./02_first_terraform_automation/) | A local file created with the `local` provider |
@@ -31,10 +31,61 @@ A hands-on series that goes from a single resource block to a Kubernetes cluster
 | 07 | [Remote Backend](./07_remote_backend/) | Shared state in S3 with DynamoDB locking |
 | 08 | [Workspaces](./08_terraform_workspace/) | One configuration, separate state per environment |
 | 09 | [Registry Modules](./09_terraform_modules/) | VPC, security group, key pair and EC2 from public modules |
-| 10 | [Multi-Stage Project](./10_terraform_multi_stage_project/) | Dev, staging and prod built from our own module |
+| 10 | [Multi-Stage Project](./10_terraform_multi_stage_project/) | Dev, staging and prod built from my own module |
 | 11 | [EKS Cluster](./11_k8s_cluster_using_terraform_project/) | A Kubernetes cluster on Amazon EKS |
 
-## Problems we solved with each project
+## Architecture of the two main projects
+
+### 10: Multi-stage environments from one custom module
+
+The root configuration calls my `infra_app` module three times, once each for dev, staging and prod. Its state is kept in S3 and locked through DynamoDB.
+
+```mermaid
+flowchart TB
+    root["Root configuration<br/>main.tf"]
+    subgraph backend["Remote backend"]
+        state[("S3 bucket<br/>Terraform state")]
+        lock[("DynamoDB table<br/>state lock")]
+    end
+    subgraph module["Custom module: infra_app"]
+        direction LR
+        dev["dev<br/>2 x t3.micro"]
+        staging["staging<br/>1 x t3.micro"]
+        prod["prod<br/>3 x t3.micro"]
+    end
+    root --> backend
+    root --> dev
+    root --> staging
+    root --> prod
+    module --> each["Each environment also gets its own<br/>key pair, security group,<br/>S3 bucket and DynamoDB table"]
+```
+
+The EC2 instances run in the default VPC and install Nginx at boot.
+
+### 11: Amazon EKS cluster
+
+```mermaid
+flowchart TB
+    user(["kubectl"]) -->|public endpoint| cp["EKS control plane<br/>managed by AWS"]
+    internet(("Internet")) <--> igw["Internet gateway"]
+    subgraph vpc["VPC 10.0.0.0/16, us-east-1a and us-east-1b"]
+        subgraph public["Public subnets"]
+            nat["Single NAT gateway"]
+        end
+        subgraph private["Private subnets"]
+            nodes["Managed node group<br/>2 to 3 x t3.medium Spot"]
+        end
+        subgraph intra["Intra subnets, no internet route"]
+            eni["Control plane network interfaces"]
+        end
+    end
+    igw <--> nat
+    nodes -->|outbound traffic| nat
+    cp --- eni
+    eni --- nodes
+```
+
+## Problems I solved with each project
 
 - **01–03: Manual setup is slow and easy to get wrong.**
   - Solved by describing infrastructure as code and previewing every change before applying it.
@@ -55,7 +106,7 @@ A hands-on series that goes from a single resource block to a Kubernetes cluster
 - **11: Running Kubernetes yourself is complex.**
   - Solved with a managed EKS control plane and an autoscaling-ready node group.
 
-## Bugs we found and fixed
+## Bugs I found and fixed
 
 ### Setup errors
 
@@ -94,8 +145,6 @@ A hands-on series that goes from a single resource block to a Kubernetes cluster
   - **Solved:** Upgraded the provider and updated the module settings.
 - **Problem:** The EKS configuration in 11 had syntax errors, an invalid VPC range and mismatched regions.
   - **Solved:** Fixed the structure, network values and region.
-
-> **Note:** These fixes have not yet been confirmed with `terraform validate` or a real `apply`.
 
 ## Getting started
 
