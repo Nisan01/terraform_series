@@ -2,6 +2,22 @@
 
 A hands-on series that goes from a single resource block to a Kubernetes cluster on AWS. Terraform is an infrastructure as code (IaC) tool: you describe infrastructure in `.tf` files, preview the changes, and apply them.
 
+## Highlights
+
+✅ **Created EC2 instances with Terraform**, along with VPC and security groups
+
+✅ **Understood Terraform state** and how it tracks real infrastructure
+
+✅ **Solved state conflicts** using a remote backend (S3 with DynamoDB locking)
+
+✅ **Built multi-environment infrastructure** (dev, staging and prod) with a custom module
+
+✅ **Used Terraform workspaces with GitHub branches** for multi-environment deployment
+
+✅ **Reused Terraform Registry modules** instead of writing everything from scratch
+
+✅ **Created a Kubernetes cluster project** on Amazon EKS
+
 ## Projects at a glance
 
 | # | Project | What we built |
